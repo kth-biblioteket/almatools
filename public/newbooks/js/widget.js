@@ -58,7 +58,7 @@
     // Pausknappens utseende: "icontext" (ikon + text), "icon" (endast ikon, texten finns kvar för skärmläsare) eller "none" (ingen knapp)
     window.$newbooks.pausebuttonstyle = window.$newbooks.pausebuttonstyle||"icontext";
 
-    // Pausknappens placering under karusellen: "center", "left" eller "right"
+    // Pausknappens placering: "center", "left", "right" (under karusellen) eller "inside-left", "inside-right" (i det lediga utrymmet nere i karusellens hörn)
     window.$newbooks.pausebuttonposition = window.$newbooks.pausebuttonposition||"center";
 
     let kthbstyle = 
@@ -354,6 +354,14 @@ function createbooklist() {
     request.send();
 }
 
+// Klasser för pausknappens placering: center | left | right | inside-left | inside-right
+// (inside = i det lediga utrymmet nere i hörnet av karusellen)
+function kthbpausepositionclasses(position) {
+    var match = /^(?:(inside)-)?(left|right)$/.exec(position || '');
+    if (!match) return '';
+    return (match[1] ? 'kthbpause--inside ' : '') + 'kthbpause--' + match[2];
+}
+
 function createbookcarousel(type) {
 
     var endpoint = `${window.$newbooks.api_endpoint}` + window.$newbooks.activationdate;
@@ -391,7 +399,7 @@ function createbookcarousel(type) {
             
             template +=`<div class='newbooks'>
                             <div id="bookshelf" class="kthbookshelf"></div>
-                            ${window.$newbooks.pausebuttonstyle == 'none' ? '' : `<button type="button" id="kthbpause" class="kthbpause ${window.$newbooks.pausebuttonstyle == 'icon' ? 'kthbpause--icon' : ''} ${['left','right'].includes(window.$newbooks.pausebuttonposition) ? 'kthbpause--' + window.$newbooks.pausebuttonposition : ''}"></button>`}`;
+                            ${window.$newbooks.pausebuttonstyle == 'none' ? '' : `<button type="button" id="kthbpause" class="kthbpause ${window.$newbooks.pausebuttonstyle == 'icon' ? 'kthbpause--icon' : ''} ${kthbpausepositionclasses(window.$newbooks.pausebuttonposition)}"></button>`}`;
                                     if (window.$newbooks.nroftitlestoshow < response.length) {
                                         nroftitlestoshow = window.$newbooks.nroftitlestoshow
                                     } else {

@@ -187,6 +187,37 @@
         margin-right: 0;
     }
 
+    .newbooks {
+        position: relative;
+    }
+
+    /* I det lediga utrymmet nere i hörnet (under de mindre, inaktiva omslagen) */
+    .kthbpause--inside {
+        position: absolute;
+        bottom: 0;
+        margin: 0;
+        z-index: 2;
+        min-height: 30px;
+        padding: 2px 14px;
+        font-size: 14px;
+        line-height: 1;
+        border-radius: 15px;
+    }
+
+    .kthbpause--inside.kthbpause--right {
+        right: 0;
+    }
+
+    .kthbpause--inside.kthbpause--left {
+        left: 0;
+    }
+
+    .kthbpause--inside.kthbpause--icon {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+    }
+
     .kthbpause:hover,
     .kthbpause:focus-visible {
         background: #fff;

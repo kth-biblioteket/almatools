@@ -11,7 +11,7 @@
     <div>
         <div class='newbooks'>
             <div id="bookshelf" class="kthbookshelf"></div>
-            <% if (almatoolsconfig.pausebuttonstyle !== 'none') { %><button type="button" id="kthbpause" class="kthbpause<%= almatoolsconfig.pausebuttonstyle === 'icon' ? ' kthbpause--icon' : '' %><%= ['left','right'].includes(almatoolsconfig.pausebuttonposition) ? ' kthbpause--' + almatoolsconfig.pausebuttonposition : '' %>"></button><% } %>
+            <% if (almatoolsconfig.pausebuttonstyle !== 'none') { %><button type="button" id="kthbpause" class="kthbpause<%= almatoolsconfig.pausebuttonstyle === 'icon' ? ' kthbpause--icon' : '' %><% var m = /^(?:(inside)-)?(left|right)$/.exec(almatoolsconfig.pausebuttonposition || '') %><%= m ? (m[1] ? ' kthbpause--inside' : '') + ' kthbpause--' + m[2] : '' %>"></button><% } %>
         </div>
     </div>
 </body>
