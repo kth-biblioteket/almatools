@@ -855,6 +855,7 @@ function SlidingList(container, options, view) {
 	var throwDecelleration = options['drag'] || 0.002;
 	var thrownVelocity;
 	var stepTimeout;
+	var paused = !!options['paused'];
 	var stepDirection = (options['stepDirection'] < 0) ? -1 : 1;
 	var stepInterval = 'stepInterval' in options ? options['stepInterval'] : 3000;
 	var stepDuration = 'stepDuration' in options ? options['stepDuration'] : 1000;
@@ -1128,6 +1129,7 @@ function SlidingList(container, options, view) {
 			&& stepTimeout === undefined
 			&& segments.length > 0
 			&& !grabbed
+			&& !paused
 			&& stepInterval != null) {
 			// Not moving, start step in a bit
 			stepTimeout = window.setTimeout(function() {
@@ -1245,6 +1247,17 @@ function SlidingList(container, options, view) {
 		}
 	}
 	
+	// Pause or resume the automatic stepping (WCAG 2.2.2)
+	this.setPaused = function(value) {
+		paused = !!value;
+		if (paused) {
+			clearTimeout(stepTimeout);
+			stepTimeout = undefined;
+		} else {
+			waitStep();
+		}
+	}
+
 	this.stepItem = function(step) {
 		if (!grabbed
 			&& segments.length > 0)
@@ -1432,6 +1445,14 @@ function Bookshelf(container, options) {
 	this['step'] = function(dir) {
 		list.stepItem(dir);
 	}
+
+	this['pause'] = function() {
+		list.setPaused(true);
+	}
+
+	this['resume'] = function() {
+		list.setPaused(false);
+	}
 	
 	this['stepPage'] = function(dir) {
 		list.stepPage(dir);
@@ -1585,6 +1606,14 @@ function Carousel(container, options) {
 	
 	this['step'] = function(dir) {
 		list.stepItem(dir);
+	}
+
+	this['pause'] = function() {
+		list.setPaused(true);
+	}
+
+	this['resume'] = function() {
+		list.setPaused(false);
 	}
 }
 
@@ -1744,6 +1773,14 @@ function Train(container, options) {
 	
 	this['step'] = function(dir) {
 		list.stepItem(dir);
+	}
+
+	this['pause'] = function() {
+		list.setPaused(true);
+	}
+
+	this['resume'] = function() {
+		list.setPaused(false);
 	}
 }
 

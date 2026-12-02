@@ -196,6 +196,8 @@ async function getNewbooksCarousel(req, res) {
             book200imageurl: process.env.BOOK200IMAGEURL,
             nojquery: req.query.nojquery || false,
             lang: lang,
+            pausebuttonstyle: req.query.pausebuttonstyle || 'icontext',
+            pausebuttonposition: req.query.pausebuttonposition || 'center',
         }
         
         res.render('pages/newbookscarousel', 

@@ -55,6 +55,12 @@
 
     window.$newbooks.stepDuration = window.$newbooks.stepDuration||"2000";
 
+    // Pausknappens utseende: "icontext" (ikon + text), "icon" (endast ikon, texten finns kvar för skärmläsare) eller "none" (ingen knapp)
+    window.$newbooks.pausebuttonstyle = window.$newbooks.pausebuttonstyle||"icontext";
+
+    // Pausknappens placering under karusellen: "center", "left" eller "right"
+    window.$newbooks.pausebuttonposition = window.$newbooks.pausebuttonposition||"center";
+
     let kthbstyle = 
     `<style>
         .newbooks {
@@ -384,7 +390,8 @@ function createbookcarousel(type) {
             }
             
             template +=`<div class='newbooks'>
-                            <div id="bookshelf" class="kthbookshelf"></div>`;
+                            <div id="bookshelf" class="kthbookshelf"></div>
+                            ${window.$newbooks.pausebuttonstyle == 'none' ? '' : `<button type="button" id="kthbpause" class="kthbpause ${window.$newbooks.pausebuttonstyle == 'icon' ? 'kthbpause--icon' : ''} ${['left','right'].includes(window.$newbooks.pausebuttonposition) ? 'kthbpause--' + window.$newbooks.pausebuttonposition : ''}"></button>`}`;
                                     if (window.$newbooks.nroftitlestoshow < response.length) {
                                         nroftitlestoshow = window.$newbooks.nroftitlestoshow
                                     } else {
@@ -415,6 +422,20 @@ function createbookcarousel(type) {
             if (newbooksContainer) {
                 // Lägg in HTML på anropande sida.
                 newbooksContainer.insertAdjacentHTML('afterbegin', template);
+            }
+
+            // Pausknapp (WCAG 2.2.2). Startar pausad om användaren valt minskad rörelse.
+            window.$newbooks.paused = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            var pausebutton = document.getElementById('kthbpause');
+            if (pausebutton) {
+                updatepausebutton();
+                pausebutton.addEventListener('click', function () {
+                    window.$newbooks.paused = !window.$newbooks.paused;
+                    updatepausebutton();
+                    if (window.$newbooks.bookshelfobject) {
+                        window.$newbooks.paused ? window.$newbooks.bookshelfobject.pause() : window.$newbooks.bookshelfobject.resume();
+                    }
+                });
             }
 
             //Sätt höjd på karusell beroende på bredd
@@ -484,6 +505,19 @@ function doneResizing(){
     carousel_start();
 }
 
+var KTHB_PAUSE_SVG = '<svg class="kthbpause-icon" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>';
+var KTHB_PLAY_SVG = '<svg class="kthbpause-icon" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
+
+function updatepausebutton() {
+    var button = document.getElementById('kthbpause');
+    if (!button) return;
+    var sv = window.$newbooks.lang == 'sv';
+    var paused = window.$newbooks.paused;
+    var label = paused ? (sv ? 'Spela' : 'Play') : (sv ? 'Pausa' : 'Pause');
+    var hidden = sv ? ' karusell' : ' carousel';
+    button.innerHTML = (paused ? KTHB_PLAY_SVG : KTHB_PAUSE_SVG) + '<span class="kthbpause-text">' + label + '<span class="kthbpause-sr">' + hidden + '</span></span>';
+}
+
 function carousel_start() {
     if(window.$newbooks.carouseltype == 'carousel') {
         window.$newbooks.bookshelfobject = new VirtualBookshelf.Carousel('#bookshelf', {
@@ -491,6 +525,7 @@ function carousel_start() {
             perspective: 0.6,
             spacing: 1.15,
             tilt: -0.02,
+            paused: window.$newbooks.paused,
             stream: window.$newbooks.bookarraystream
         });
     }
@@ -501,6 +536,7 @@ function carousel_start() {
             unfocusedScale: 0.6,
             stepInterval: window.$newbooks.stepInterval,
             stepDuration: window.$newbooks.stepDuration,
+            paused: window.$newbooks.paused,
             stream: window.$newbooks.bookarraystream
         });
     }
